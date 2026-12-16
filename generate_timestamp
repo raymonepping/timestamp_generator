@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+'use strict';
+
+const { parseArgs } = require('./lib/arguments');
+const { MEANINGS, randomTimes, meaningTimes, zoneName } = require('./lib/generator');
+const { copyToClipboard } = require('./lib/clipboard');
+const { help } = require('./lib/help');
+const { status, error } = require('./lib/terminal');
+const { version } = require('./lib/version');
+
+async function main() {
+  try {
+    const options = parseArgs(process.argv.slice(2));
+    if (options.help) {
+      process.stdout.write(help());
+      return;
+    }
+    if (options.version) {
+      process.stdout.write(`generate_timestamp ${version}\n`);
+      return;
+    }
+    const times = options.meaning ? meaningTimes(options.count) : randomTimes(options.count, options.gap);
+    const zone = zoneName();
+    const lines = times.map((t, i) => {
+      const order = options.count > 1 ? `${i + 1}/${options.count}  ` : '';
+      return `${order}${t} ${zone}${options.meaning ? `  ${MEANINGS[t]}` : ''}`;
+    });
+    if (options.print) {
+      process.stdout.write(`${lines.join('\n')}\n`);
+      return;
+    }
+    await copyToClipboard(times.join('\n'));
+    process.stderr.write(`${lines.join('\n')}\n`);
+    status(`Copied ${times.length === 1 ? times[0] : `${times.length} times`} to the clipboard.`);
+  } catch (err) {
+    error(err.message);
+    process.exitCode = 1;
+  }
+}
+
+main();
