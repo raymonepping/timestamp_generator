@@ -2,6 +2,10 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const { join } = require('node:path');
+const { mkdtempSync, readFileSync, writeFileSync } = require('node:fs');
+const { tmpdir } = require('node:os');
 const { FROM, TO, MEANINGS, randomTimes, meaningTimes } = require('../lib/generator');
 const { parseArgs } = require('../lib/arguments');
 
@@ -45,4 +49,23 @@ test('arguments: -N, --count, --gap, and refusals', () => {
   assert.throws(() => parseArgs(['-0']), /between 1 and 20/);
   assert.throws(() => parseArgs(['--gap']), /whole number/);
   assert.throws(() => parseArgs(['--nope']), /Unknown option/);
+});
+
+// The command itself: --gap must reach both modes. Each case has one outcome, so a dropped
+// option fails every run. --print keeps the clipboard out of it.
+test('the command passes --gap to both modes', () => {
+  const run = (...args) => execFileSync(process.execPath, [join(__dirname, '..', 'generate_timestamp'), ...args, '--print'], { encoding: 'utf8', stdio: 'pipe' });
+  assert.equal(run('-13', '--meaning', '--gap', '1').trim().split('\n').length, 13); // fails at the default gap of 20
+  assert.throws(() => run('-5', '--gap', '120'), /do not fit/); // fits at the default gap of 20
+});
+
+test('--output writes the lines to a new file and never overwrites one', () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'stamp-')), 'times.txt');
+  const cli = (...args) => execFileSync(process.execPath, [join(__dirname, '..', 'generate_timestamp'), ...args], { encoding: 'utf8', stdio: 'pipe' });
+  cli('-3', '--meaning', '--output', file);
+  assert.match(readFileSync(file, 'utf8'), /^1\/3  \d\d:\d\d \S+  .+\n2\/3 .+\n3\/3 .+\n$/);
+  writeFileSync(file, 'keep me\n');
+  assert.throws(() => cli('-o', file), /already exists/);
+  assert.equal(readFileSync(file, 'utf8'), 'keep me\n');
+  assert.throws(() => cli('-o'), /requires a file name/);
 });

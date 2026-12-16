@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
+const { writeFileSync } = require('node:fs');
 const { parseArgs } = require('./lib/arguments');
 const { MEANINGS, randomTimes, meaningTimes, zoneName } = require('./lib/generator');
 const { copyToClipboard } = require('./lib/clipboard');
@@ -25,10 +26,17 @@ async function main() {
       const order = options.count > 1 ? `${i + 1}/${options.count}  ` : '';
       return `${order}${t} ${zone}${options.meaning ? `  ${MEANINGS[t]}` : ''}`;
     });
-    if (options.print) {
-      process.stdout.write(`${lines.join('\n')}\n`);
-      return;
+    const text = `${lines.join('\n')}\n`;
+    if (options.output) {
+      try {
+        writeFileSync(options.output, text, { flag: 'wx' }); // wx: never overwrite an existing file
+      } catch (err) {
+        throw new Error(err.code === 'EEXIST' ? `${options.output} already exists. Pick another name or remove it first.` : `Could not write ${options.output}: ${err.message}`);
+      }
+      status(`Wrote ${times.length === 1 ? times[0] : `${times.length} times`} to ${options.output}.`);
     }
+    if (options.print) process.stdout.write(text);
+    if (options.print || options.output) return;
     await copyToClipboard(times.join('\n'));
     process.stderr.write(`${lines.join('\n')}\n`);
     status(`Copied ${times.length === 1 ? times[0] : `${times.length} times`} to the clipboard.`);

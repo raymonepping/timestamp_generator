@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Add `--output FILE` (`-o`): write the times, order and meanings to a new file instead of the clipboard. It refuses to overwrite an existing file.
+- Keep `--meaning` times spaced by `--gap`.
+- Test the command itself, so a dropped option fails the tests; run them in CI on Node.
+
 ## 0.1.0
 
 - Add the `generate_timestamp` command and `stamp` as a short alias.

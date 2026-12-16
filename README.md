@@ -34,6 +34,7 @@ stamp -5 --gap 45        # five times, at least 45 minutes apart
 stamp --meaning          # a time that means something
 stamp -3 --meaning       # three times with a meaning, at least 20 minutes apart
 stamp -5 --print         # write to stdout instead
+stamp -6 -m -o times.txt # write to a new file instead (never overwrites)
 stamp --help
 stamp --version
 ```
