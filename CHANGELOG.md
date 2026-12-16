@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- `--meaning` uses each meaning at most once per set: one palindrome, not four in a row. Up to 9 times fit at `--gap 20`, 6 at `--gap 40`.
+
 ## 0.2.0
 
 - Add `--output FILE` (`-o`): write the times, order and meanings to a new file instead of the clipboard. It refuses to overwrite an existing file.

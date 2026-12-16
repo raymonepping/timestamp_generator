@@ -28,16 +28,18 @@ test('too many times for the window is refused', () => {
   assert.throws(() => randomTimes(20, 30), /do not fit/);
 });
 
-test('meaning times: inside the window, sorted, spaced by the gap', () => {
+test('meaning times: inside the window, sorted, spaced by the gap, no meaning twice', () => {
   for (const t of Object.keys(MEANINGS)) assert.ok(/^\d\d:\d\d$/.test(t) && min(t) >= FROM && min(t) <= TO, t);
   for (let run = 0; run < 500; run += 1) {
-    const count = 1 + (run % 10);
-    const times = meaningTimes(count, 20).map(min);
+    const count = 1 + (run % 9);
+    const picked = meaningTimes(count, 20);
+    assert.equal(new Set(picked.map((t) => MEANINGS[t])).size, count, `${picked} repeats a meaning`);
+    const times = picked.map(min);
     assert.equal(times.length, count);
     times.forEach((t, i) => { if (i) assert.ok(t - times[i - 1] >= 20, `${times} too close`); });
   }
-  assert.equal(meaningTimes(13, 1).length, 13);
-  assert.throws(() => meaningTimes(11, 20), /Only 10 times with a meaning fit 20 minutes apart/);
+  assert.equal(meaningTimes(10, 1).length, 10);
+  assert.throws(() => meaningTimes(10, 20), /Only 9 times with a meaning fit 20 minutes apart/);
 });
 
 test('arguments: -N, --count, --gap, and refusals', () => {
@@ -55,7 +57,7 @@ test('arguments: -N, --count, --gap, and refusals', () => {
 // option fails every run. --print keeps the clipboard out of it.
 test('the command passes --gap to both modes', () => {
   const run = (...args) => execFileSync(process.execPath, [join(__dirname, '..', 'generate_timestamp'), ...args, '--print'], { encoding: 'utf8', stdio: 'pipe' });
-  assert.equal(run('-13', '--meaning', '--gap', '1').trim().split('\n').length, 13); // fails at the default gap of 20
+  assert.equal(run('-10', '--meaning', '--gap', '1').trim().split('\n').length, 10); // fails at the default gap of 20
   assert.throws(() => run('-5', '--gap', '120'), /do not fit/); // fits at the default gap of 20
 });
 
