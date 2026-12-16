@@ -32,7 +32,7 @@ stamp                    # one random time, copied to the clipboard
 stamp -5                 # five times, sorted, at least 20 minutes apart
 stamp -5 --gap 45        # five times, at least 45 minutes apart
 stamp --meaning          # a time that means something
-stamp -3 --meaning       # three different times with a meaning
+stamp -3 --meaning       # three times with a meaning, at least 20 minutes apart
 stamp -5 --print         # write to stdout instead
 stamp --help
 stamp --version
@@ -40,7 +40,7 @@ stamp --version
 
 Random times never land on :00, :15, :30 or :45: a post at 10:30 looks scheduled, one at 10:37 looks typed. Several times come out sorted, so `1/5` to `5/5` match a series posted in order. The clipboard gets the times only, one per line; the terminal also shows the order and, with `--meaning`, why each time was picked.
 
-`--meaning` picks from times such as 09:41 (every iPhone in Apple's product photos), 10:10 (every watch advert), 10:24 (a kibibyte), 13:37 (leet), 15:14 (pi) and the palindromes. The label says CET in winter and CEST in summer.
+`--meaning` picks from times such as 09:41 (every iPhone in Apple's product photos), 10:10 (every watch advert), 10:24 (a kibibyte), 13:37 (leet), 15:14 (pi) and the palindromes. With `--gap 20`, up to 10 of them fit in one day. The label says CET in winter and CEST in summer.
 
 ## Modules
 

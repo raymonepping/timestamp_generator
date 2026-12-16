@@ -24,13 +24,16 @@ test('too many times for the window is refused', () => {
   assert.throws(() => randomTimes(20, 30), /do not fit/);
 });
 
-test('meaning times: distinct, sorted, inside the window', () => {
+test('meaning times: inside the window, sorted, spaced by the gap', () => {
   for (const t of Object.keys(MEANINGS)) assert.ok(/^\d\d:\d\d$/.test(t) && min(t) >= FROM && min(t) <= TO, t);
-  const n = Object.keys(MEANINGS).length;
-  const times = meaningTimes(n).map(min);
-  assert.equal(new Set(times).size, n);
-  assert.deepEqual(times, [...times].sort((a, b) => a - b));
-  assert.throws(() => meaningTimes(n + 1), /only/);
+  for (let run = 0; run < 500; run += 1) {
+    const count = 1 + (run % 10);
+    const times = meaningTimes(count, 20).map(min);
+    assert.equal(times.length, count);
+    times.forEach((t, i) => { if (i) assert.ok(t - times[i - 1] >= 20, `${times} too close`); });
+  }
+  assert.equal(meaningTimes(13, 1).length, 13);
+  assert.throws(() => meaningTimes(11, 20), /Only 10 times with a meaning fit 20 minutes apart/);
 });
 
 test('arguments: -N, --count, --gap, and refusals', () => {

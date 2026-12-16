@@ -19,7 +19,7 @@ async function main() {
       process.stdout.write(`generate_timestamp ${version}\n`);
       return;
     }
-    const times = options.meaning ? meaningTimes(options.count) : randomTimes(options.count, options.gap);
+    const times = options.meaning ? meaningTimes(options.count, options.gap) : randomTimes(options.count, options.gap);
     const zone = zoneName();
     const lines = times.map((t, i) => {
       const order = options.count > 1 ? `${i + 1}/${options.count}  ` : '';
